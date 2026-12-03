@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Leaderboard')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('Leaderboard')}"></header>
+        <div class="qv-content">
+
+            <!-- podium -->
+            <div class="qv-card mb-4" th:unless="${#lists.isEmpty(entries)}">
+                <div class="qv-podium mt-3 mb-2">
+                    <div th:each="i : ${ {1, 0, 2} }" th:if="${i < #lists.size(entries)}" th:with="p=${entries[i]}"
+                         class="qv-podium-col" th:classappend="'p' + ${p.rank()}">
+                        <a th:href="@{/u/{u}(u=${p.username()})}" class="qv-avatar lg" th:style="'--c:' + ${p.avatarColor()}" th:text="${p.initials()}">AB</a>
+                        <div class="fw-semibold mt-2 text-truncate" th:text="${p.displayName()}">Name</div>
+                        <div class="small qv-muted"><span th:text="${@fmt.number(p.totalScore())}">0</span> pts</div>
+                        <div class="qv-podium-block"><i class="bi bi-trophy-fill me-1" th:if="${p.rank() == 1}" style="color:#fcd34d"></i><span th:text="${p.rank()}">1</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-xl-8">
+                    <div class="qv-card p-0 overflow-hidden">
+                        <div class="table-responsive">
+                            <table class="qv-table">
+                                <thead><tr><th>#</th><th>Player</th><th class="text-end">Total score</th><th class="text-end">Games</th><th class="text-end">Wins</th><th class="text-end">Win rate</th><th class="text-end">Best</th></tr></thead>
+                                <tbody>
+                                <tr th:each="p : ${entries}" th:classappend="${p.username() == currentUser.username} ? 'me'">
+                                    <td><span class="qv-rank" th:classappend="'r' + ${p.rank()}" th:text="${p.rank()}">1</span></td>
+                                    <td>
+                                        <a class="d-flex align-items-center gap-2 text-reset" th:href="@{/u/{u}(u=${p.username()})}">
+                                            <span class="qv-avatar sm" th:style="'--c:' + ${p.avatarColor()}" th:text="${p.initials()}">AB</span>
+                                            <span><span class="fw-semibold d-block lh-sm" th:text="${p.displayName()}">Name</span>
+                                                <span class="small qv-faint" th:text="'@' + ${p.username()}">@user</span></span>
+                                        </a>
+                                    </td>
+                                    <td class="text-end fw-bold" th:text="${@fmt.number(p.totalScore())}">0</td>
+                                    <td class="text-end" th:text="${p.gamesPlayed()}">0</td>
+                                    <td class="text-end" th:text="${p.wins()}">0</td>
+                                    <td class="text-end" th:text="${p.winRate()} + '%'">0%</td>
+                                    <td class="text-end" th:text="${@fmt.number(p.highestScore())}">0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="qv-empty" th:if="${#lists.isEmpty(entries)}"><i class="bi bi-trophy"></i>No games played yet.</div>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="qv-card">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <span class="qv-avatar lg" th:style="'--c:' + ${currentUser.avatarColor}" th:text="${currentUser.initials()}">AB</span>
+                            <div><div class="small qv-muted">Your position</div>
+                                <div class="qv-display h2 mb-0" th:text="${myStats.rank() > 0} ? '#' + ${myStats.rank()} : 'Unranked'">#4</div></div>
+                        </div>
+                        <ul class="qv-list">
+                            <li class="qv-list-item"><span class="qv-muted flex-grow-1">Total score</span><strong th:text="${@fmt.number(myStats.totalPoints())}">0</strong></li>
+                            <li class="qv-list-item"><span class="qv-muted flex-grow-1">Games played</span><strong th:text="${myStats.gamesPlayed()}">0</strong></li>
+                            <li class="qv-list-item"><span class="qv-muted flex-grow-1">Multiplayer wins</span><strong th:text="${myStats.wins()}">0</strong></li>
+                            <li class="qv-list-item"><span class="qv-muted flex-grow-1">Accuracy</span><strong th:text="${myStats.accuracy()} + '%'">0%</strong></li>
+                            <li class="qv-list-item"><span class="qv-muted flex-grow-1">Highest score</span><strong th:text="${@fmt.number(myStats.highestScore())}">0</strong></li>
+                        </ul>
+                        <a th:href="@{/solo}" class="btn btn-qv w-100 mt-4"><i class="bi bi-graph-up-arrow me-1"></i>Climb the ranks</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

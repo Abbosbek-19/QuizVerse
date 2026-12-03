@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Browse quizzes')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('Browse quizzes')}"></header>
+        <div class="qv-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form class="qv-card mb-4" method="get" th:action="@{/quizzes}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label" for="q">Search</label>
+                        <input class="form-control" id="q" name="q" th:value="${q}" placeholder="Title or description...">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label" for="category">Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="">All categories</option>
+                            <option th:each="c : ${allCategories}" th:value="${c.name()}" th:text="${c.displayName}" th:selected="${c == category}">Science</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label" for="difficulty">Difficulty</label>
+                        <select class="form-select" id="difficulty" name="difficulty">
+                            <option value="">Any</option>
+                            <option th:each="d : ${allDifficulties}" th:value="${d.name()}" th:text="${d.displayName}" th:selected="${d == difficulty}">Easy</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid"><button class="btn btn-qv" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+                </div>
+            </form>
+
+            <div class="d-flex align-items-center mb-3">
+                <span class="qv-muted"><strong class="text-white" th:text="${page.totalElements}">0</strong> quizzes found</span>
+                <a th:href="@{/quizzes/new}" class="btn btn-outline-qv btn-sm ms-auto"><i class="bi bi-plus-lg me-1"></i>Create quiz</a>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-4" th:each="q : ${page.content}">
+                    <div class="qv-card qv-card-hover qv-quiz-card">
+                        <i class="bi bi-star-fill qv-feature-star" th:if="${q.featured}" title="Featured"></i>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="qv-cat-icon" th:style="'--c:' + ${q.category.color}"><i class="bi" th:classappend="${q.category.icon}"></i></span>
+                            <div>
+                                <div class="small qv-muted" th:text="${q.category.displayName}">Category</div>
+                                <span class="qv-badge" th:classappend="${#strings.toLowerCase(q.difficulty.name())}" th:text="${q.difficulty.displayName}">Easy</span>
+                            </div>
+                        </div>
+                        <h3><a class="text-reset stretched-link" th:href="@{/quizzes/{id}(id=${q.id})}" th:text="${q.title}">Title</a></h3>
+                        <p th:text="${q.description} ?: 'No description.'">Description</p>
+                        <div class="qv-quiz-meta">
+                            <span><i class="bi bi-question-circle me-1"></i><span th:text="${q.questionCount}">7</span> Qs</span>
+                            <span><i class="bi bi-person me-1"></i><span th:text="${q.authorDisplayName}">Author</span></span>
+                            <span class="ms-auto" th:text="${@fmt.ago(q.createdAt)}">1d ago</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12" th:if="${page.empty}">
+                    <div class="qv-card qv-empty"><i class="bi bi-search"></i>No quizzes match your filters.</div>
+                </div>
+            </div>
+
+            <nav class="mt-4 d-flex justify-content-center" th:if="${page.totalPages > 1}">
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/quizzes(q=${q},category=${category},difficulty=${difficulty},page=${page.number - 1})}">&laquo;</a></li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:classappend="${i == page.number} ? 'active'">
+                        <a class="page-link" th:href="@{/quizzes(q=${q},category=${category},difficulty=${difficulty},page=${i})}" th:text="${i + 1}">1</a></li>
+                    <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/quizzes(q=${q},category=${category},difficulty=${difficulty},page=${page.number + 1})}">&raquo;</a></li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

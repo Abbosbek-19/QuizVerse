@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<body>
+<div class="qv-auth">
+    <div class="qv-auth-visual">
+        <a th:href="@{/}" class="qv-logo p-0">
+            <span class="qv-logo-mark"><i class="bi bi-stars"></i></span>
+            <span class="qv-logo-text">Quiz<span>Verse</span></span>
+        </a>
+        <div>
+            <h2>Welcome back,<br><span class="qv-gradient-text">challenger.</span></h2>
+            <p class="qv-muted mt-3" style="max-width:420px">Your streak is waiting. Jump back into solo runs or battle friends in real time.</p>
+        </div>
+        <div class="qv-floating-q" style="top:28%;right:12%"><i class="bi bi-check-circle-fill text-success me-2"></i>+250 points</div>
+        <div class="qv-floating-q" style="top:58%;right:22%;animation-delay:-2s"><i class="bi bi-fire text-warning me-2"></i>5 answer streak</div>
+        <div class="small qv-faint">Play. Challenge. Conquer.</div>
+    </div>
+
+    <div class="qv-auth-form">
+        <div class="qv-card">
+            <h1 class="h3 mb-1">Log in</h1>
+            <p class="qv-muted mb-4">Use your username or email.</p>
+
+            <div class="qv-alert error" th:if="${param.error}"><i class="bi bi-exclamation-triangle"></i>Invalid username or password.</div>
+            <div class="qv-alert success" th:if="${param.logout}"><i class="bi bi-check-circle"></i>You have been logged out.</div>
+            <div class="qv-alert success" th:if="${registered}"><i class="bi bi-check-circle"></i>
+                <span>Account created! Log in as <strong th:text="${registered}">user</strong>.</span></div>
+
+            <form th:action="@{/login}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="username">Username or email</label>
+                    <input class="form-control" id="username" name="username" th:value="${registered}" required autofocus autocomplete="username">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="form-control" id="password" name="password" type="password" required autocomplete="current-password">
+                </div>
+                <button class="btn btn-qv btn-lg w-100" type="submit">Log in</button>
+            </form>
+            <p class="text-center qv-muted mt-4 mb-0">New here? <a th:href="@{/register}">Create an account</a></p>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

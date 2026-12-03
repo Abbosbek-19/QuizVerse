@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Oops')}"></head>
+<body>
+<div class="container d-grid" style="min-height:100vh;place-items:center">
+    <div class="qv-card text-center" style="max-width:480px">
+        <div class="qv-display qv-gradient-text" style="font-size:72px;line-height:1" th:text="${status} ?: 'Oops'">404</div>
+        <h1 class="h4 mt-3" th:text="${error} ?: 'Something went wrong'">Not found</h1>
+        <p class="qv-muted" th:text="${message} ?: 'The page you were looking for could not be shown.'">Message</p>
+        <div class="d-flex gap-2 justify-content-center mt-4">
+            <a href="javascript:history.back()" class="btn btn-ghost"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            <a th:href="@{/dashboard}" class="btn btn-qv"><i class="bi bi-house me-1"></i>Dashboard</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Playing')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar(${game.title})}"></header>
+        <div class="qv-content">
+            <div class="qv-game-shell" id="soloGame" th:attr="data-game-id=${game.id},data-total=${game.totalQuestions}">
+                <div class="qv-game-head">
+                    <div class="qv-timer" id="timer">
+                        <svg width="76" height="76" viewBox="0 0 76 76">
+                            <circle class="track" cx="38" cy="38" r="32"></circle>
+                            <circle class="bar" cx="38" cy="38" r="32" stroke-dasharray="201" stroke-dashoffset="0"></circle>
+                        </svg>
+                        <span id="timerText">–</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between small qv-muted mb-2">
+                            <span>Question <strong class="text-white" id="qIndex">1</strong> of <span th:text="${game.totalQuestions}">10</span></span>
+                            <span><span class="qv-badge" th:classappend="${#strings.toLowerCase(game.difficulty.name())}" th:text="${game.difficulty.displayName}">Medium</span></span>
+                        </div>
+                        <div class="qv-progress"><div id="progressBar" style="width:0%"></div></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="qv-score-pill" title="Streak"><i class="bi bi-fire"></i><span id="streak">0</span></span>
+                        <span class="qv-score-pill" title="Score"><i class="bi bi-lightning-charge-fill"></i><span id="score">0</span></span>
+                    </div>
+                </div>
+
+                <div class="qv-card qv-question-card" id="questionCard">
+                    <div class="qv-muted small">Loading question...</div>
+                </div>
+                <div class="qv-feedback" id="feedback"></div>
+                <p class="text-center small qv-faint mt-2">Tip: press <kbd>1</kbd>–<kbd>4</kbd> to answer</p>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/solo-play.js}"></script>
+</body>
+</html>

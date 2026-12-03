@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Results')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('Game results')}"></header>
+        <div class="qv-content">
+            <div class="row g-4 justify-content-center">
+                <div class="col-xl-8">
+                    <div class="qv-card text-center py-5">
+                        <div class="small qv-muted mb-2">
+                            <span th:text="${gameSession.mode.name() == 'SOLO'} ? 'Solo game' : 'Multiplayer game'">Solo</span> ·
+                            <span th:text="${quizTitle} ?: (${gameSession.category} != null ? ${gameSession.category.displayName} : 'Mixed')">Science</span> ·
+                            <span th:text="${gameSession.difficulty.displayName}">Medium</span>
+                        </div>
+                        <h2 class="h1 mb-4" th:with="acc=${result.accuracyPercent}"
+                            th:text="${acc >= 90} ? 'Outstanding!' : (${acc >= 70} ? 'Great job!' : (${acc >= 40} ? 'Nice effort!' : 'Keep practicing!'))">Great job!</h2>
+                        <div class="qv-ring mb-4" th:style="'--p:' + ${result.accuracyPercent}">
+                            <div><strong th:text="${result.accuracyPercent} + '%'">80%</strong><span class="small qv-muted">accuracy</span></div>
+                        </div>
+                        <div class="qv-display qv-gradient-text" style="font-size:52px" th:text="${@fmt.number(result.score)}">1,820</div>
+                        <div class="qv-muted mb-4">points</div>
+
+                        <div class="row g-3 text-start mb-4">
+                            <div class="col-6 col-md-3"><div class="qv-card py-3 qv-stat">
+                                <div class="qv-stat-icon"><i class="bi bi-check2-circle"></i></div>
+                                <div><div class="qv-stat-value" th:text="${result.correctAnswers} + '/' + ${result.totalQuestions}">8/10</div><div class="qv-stat-label">Correct</div></div>
+                            </div></div>
+                            <div class="col-6 col-md-3"><div class="qv-card py-3 qv-stat">
+                                <div class="qv-stat-icon"><i class="bi bi-fire"></i></div>
+                                <div><div class="qv-stat-value" th:text="${result.bestStreak}">5</div><div class="qv-stat-label">Best streak</div></div>
+                            </div></div>
+                            <div class="col-6 col-md-3"><div class="qv-card py-3 qv-stat">
+                                <div class="qv-stat-icon"><i class="bi bi-stopwatch"></i></div>
+                                <div><div class="qv-stat-value" th:text="${@fmt.seconds(result.avgResponseMs)}">4.2s</div><div class="qv-stat-label">Avg. answer</div></div>
+                            </div></div>
+                            <div class="col-6 col-md-3"><div class="qv-card py-3 qv-stat">
+                                <div class="qv-stat-icon"><i class="bi bi-bar-chart"></i></div>
+                                <div><div class="qv-stat-value" th:text="'#' + ${stats.rank()}">#3</div><div class="qv-stat-label">Global rank</div></div>
+                            </div></div>
+                        </div>
+
+                        <div class="qv-alert info text-start" th:if="${result.score == stats.highestScore() and result.score > 0}">
+                            <i class="bi bi-stars"></i>New personal best! Your highest score so far.</div>
+
+                        <!-- multiplayer standings -->
+                        <div th:if="${standings != null}" class="text-start mb-4">
+                            <h3 class="h5">Final standings</h3>
+                            <ul class="qv-list">
+                                <li class="qv-list-item" th:each="s : ${standings}">
+                                    <span class="qv-rank" th:classappend="'r' + ${s.placement}" th:text="${s.placement}">1</span>
+                                    <span class="qv-avatar sm" th:style="'--c:' + ${s.user.avatarColor}" th:text="${s.user.initials}">AB</span>
+                                    <span class="flex-grow-1 fw-semibold" th:text="${s.user.displayName}">Name</span>
+                                    <span class="qv-badge live" th:if="${s.winner}"><i class="bi bi-trophy-fill"></i> Winner</span>
+                                    <strong th:text="${@fmt.number(s.score)}">0</strong>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 justify-content-center">
+                            <form th:action="@{/solo/start}" method="post" th:if="${gameSession.mode.name() == 'SOLO'}">
+                                <input type="hidden" name="quizId" th:value="${quizId}" th:if="${quizId != null}">
+                                <input type="hidden" name="category" th:value="${gameSession.category != null} ? ${gameSession.category.name()} : 'MIXED'" th:if="${quizId == null}">
+                                <input type="hidden" name="difficulty" th:value="${gameSession.difficulty.name()}">
+                                <input type="hidden" name="questionCount" th:value="${gameSession.questionCount}">
+                                <button class="btn btn-qv btn-lg"><i class="bi bi-arrow-repeat me-1"></i>Play again</button>
+                            </form>
+                            <a th:href="@{/solo}" class="btn btn-ghost btn-lg">New settings</a>
+                            <a th:href="@{/leaderboard}" class="btn btn-ghost btn-lg"><i class="bi bi-trophy me-1"></i>Leaderboard</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

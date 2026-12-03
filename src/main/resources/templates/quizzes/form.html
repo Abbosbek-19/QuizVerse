@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head(${quizId == null} ? 'Create quiz' : 'Edit quiz')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar(${quizId == null} ? 'Create quiz' : 'Edit quiz')}"></header>
+        <div class="qv-content">
+            <form th:action="${quizId == null} ? @{/quizzes} : @{/quizzes/{id}(id=${quizId})}" th:object="${form}" method="post" id="quizForm" novalidate>
+                <div class="qv-alert error" th:if="${#fields.hasErrors('*')}">
+                    <i class="bi bi-exclamation-triangle"></i>Please fix the highlighted fields.
+                    <span th:if="${#fields.hasErrors('questions')}" th:errors="*{questions}"></span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="qv-card" style="position:sticky;top:96px">
+                            <h2 class="h5 mb-3">Quiz details</h2>
+                            <div class="mb-3">
+                                <label class="form-label" for="title">Title</label>
+                                <input class="form-control" id="title" th:field="*{title}" th:errorclass="is-invalid" maxlength="120" placeholder="e.g. Space Explorers">
+                                <div class="invalid-feedback" th:errors="*{title}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="description">Description</label>
+                                <textarea class="form-control" id="description" rows="3" th:field="*{description}" th:errorclass="is-invalid" maxlength="500" placeholder="What is this quiz about?"></textarea>
+                                <div class="invalid-feedback" th:errors="*{description}"></div>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label" for="category">Category</label>
+                                    <select class="form-select" id="category" th:field="*{category}" th:errorclass="is-invalid">
+                                        <option value="">Choose...</option>
+                                        <option th:each="c : ${allCategories}" th:value="${c}" th:text="${c.displayName}">Science</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{category}"></div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="difficulty">Difficulty</label>
+                                    <select class="form-select" id="difficulty" th:field="*{difficulty}" th:errorclass="is-invalid">
+                                        <option value="">Choose...</option>
+                                        <option th:each="d : ${allDifficulties}" th:value="${d}" th:text="${d.displayName}">Easy</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{difficulty}"></div>
+                                </div>
+                            </div>
+                            <div class="form-check form-switch mb-4">
+                                <input class="form-check-input" type="checkbox" id="publicQuiz" th:field="*{publicQuiz}">
+                                <label class="form-check-label" for="publicQuiz">Public – visible to everyone and used in random games</label>
+                            </div>
+                            <div class="small qv-muted mb-3"><i class="bi bi-info-circle me-1"></i><span id="questionCounter">0</span> questions · mark the correct answer with the green radio button.</div>
+                            <button class="btn btn-qv btn-lg w-100" type="submit"><i class="bi bi-check2 me-1"></i>
+                                <span th:text="${quizId == null} ? 'Publish quiz' : 'Save changes'">Save</span></button>
+                            <a th:href="${quizId == null} ? @{/quizzes/mine} : @{/quizzes/{id}(id=${quizId})}" class="btn btn-ghost w-100 mt-2">Cancel</a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8">
+                        <div id="questions">
+                            <div class="qv-card qv-question-editor mb-3" data-question th:each="q, it : *{questions}">
+                                <div class="d-flex align-items-center mb-3">
+                                    <span class="qv-q-num">Question <span data-number th:text="${it.index + 1}">1</span></span>
+                                    <button type="button" class="btn btn-ghost btn-sm ms-auto" data-remove title="Remove question"><i class="bi bi-trash"></i></button>
+                                </div>
+                                <textarea class="form-control mb-3" rows="2" placeholder="Type the question..." maxlength="500"
+                                          th:field="*{questions[__${it.index}__].text}" th:errorclass="is-invalid"></textarea>
+                                <div class="invalid-feedback mb-2" th:errors="*{questions[__${it.index}__].text}"></div>
+                                <div class="row g-2">
+                                    <div class="col-md-6" th:each="i : ${#numbers.sequence(0, 3)}">
+                                        <div class="qv-answer-row">
+                                            <input class="form-check-input" type="radio" th:field="*{questions[__${it.index}__].correctIndex}" th:value="${i}" title="Correct answer">
+                                            <input class="form-control" maxlength="200" th:placeholder="'Option ' + ${i + 1}"
+                                                   th:field="*{questions[__${it.index}__].options[__${i}__]}" th:errorclass="is-invalid">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="qv-error mt-2" th:if="${#fields.hasErrors('questions[__${it.index}__].options*')}">All four options are required.</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-qv w-100 py-3" id="addQuestion"><i class="bi bi-plus-lg me-1"></i>Add question</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/quiz-form.js}"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<div class="qv-auth">
+    <div class="qv-auth-visual">
+        <a th:href="@{/}" class="qv-logo p-0">
+            <span class="qv-logo-mark"><i class="bi bi-stars"></i></span>
+            <span class="qv-logo-text">Quiz<span>Verse</span></span>
+        </a>
+        <div>
+            <h2>Join the<br><span class="qv-gradient-text">QuizVerse.</span></h2>
+            <p class="qv-muted mt-3" style="max-width:420px">Track every game, earn achievements and see your name on the global leaderboard.</p>
+        </div>
+        <div class="qv-floating-q" style="top:30%;right:14%"><i class="bi bi-trophy-fill text-warning me-2"></i>Champion unlocked</div>
+        <div class="qv-floating-q" style="top:60%;right:26%;animation-delay:-3s"><i class="bi bi-people-fill me-2" style="color:#c4b5fd"></i>Room K7XQ2P · 6/8</div>
+        <div class="small qv-faint">Play. Challenge. Conquer.</div>
+    </div>
+
+    <div class="qv-auth-form">
+        <div class="qv-card">
+            <h1 class="h3 mb-1">Create account</h1>
+            <p class="qv-muted mb-4">It takes less than a minute.</p>
+
+            <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="username">Username</label>
+                        <input class="form-control" id="username" th:field="*{username}" th:errorclass="is-invalid" autocomplete="username" required>
+                        <div class="invalid-feedback" th:errors="*{username}"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="displayName">Display name</label>
+                        <input class="form-control" id="displayName" th:field="*{displayName}" th:errorclass="is-invalid" required>
+                        <div class="invalid-feedback" th:errors="*{displayName}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control" id="email" type="email" th:field="*{email}" th:errorclass="is-invalid" autocomplete="email" required>
+                        <div class="invalid-feedback" th:errors="*{email}"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" id="password" type="password" th:field="*{password}" th:errorclass="is-invalid" autocomplete="new-password" required>
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="confirmPassword">Confirm</label>
+                        <input class="form-control" id="confirmPassword" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid" autocomplete="new-password" required>
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                    </div>
+                </div>
+                <button class="btn btn-qv btn-lg w-100 mt-4" type="submit">Create account</button>
+            </form>
+            <p class="text-center qv-muted mt-4 mb-0">Already playing? <a th:href="@{/login}">Log in</a></p>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

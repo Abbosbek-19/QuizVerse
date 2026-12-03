@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('Dashboard')}"></header>
+        <div class="qv-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <!-- welcome -->
+            <div class="d-flex flex-wrap align-items-end gap-3 mb-4">
+                <div>
+                    <p class="qv-muted mb-1">Welcome back,</p>
+                    <h2 class="h1 mb-0"><span th:text="${currentUser.firstName()} + ','">Player,</span> <span class="qv-gradient-text">ready to conquer?</span></h2>
+                </div>
+                <div class="ms-auto d-flex gap-2 flex-wrap">
+                    <span class="qv-score-pill"><i class="bi bi-bar-chart"></i>
+                        Rank <span th:text="${dash.myStats.rank() > 0} ? '#' + ${dash.myStats.rank()} : '—'">#1</span></span>
+                    <span class="qv-score-pill"><i class="bi bi-lightning-charge-fill"></i>
+                        <span th:text="${@fmt.number(dash.myStats.totalPoints())}">0</span> pts</span>
+                </div>
+            </div>
+
+            <!-- play cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <a th:href="@{/solo}" class="qv-hero-card solo">
+                        <span class="qv-orb"></span>
+                        <span class="qv-hero-icon"><i class="bi bi-person-arms-up"></i></span>
+                        <h3>Solo Play</h3>
+                        <p>Pick a category and difficulty, then beat the clock.</p>
+                        <i class="bi bi-arrow-right qv-hero-arrow"></i>
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a th:href="@{/multiplayer}" class="qv-hero-card multi">
+                        <span class="qv-orb"></span>
+                        <span class="qv-hero-icon"><i class="bi bi-people"></i></span>
+                        <h3>Multiplayer</h3>
+                        <p>Create a room, share the code and battle up to 8 players live.</p>
+                        <i class="bi bi-arrow-right qv-hero-arrow"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- my stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3"><div class="qv-card qv-stat">
+                    <div class="qv-stat-icon"><i class="bi bi-controller"></i></div>
+                    <div><div class="qv-stat-value" th:text="${dash.myStats.gamesPlayed()}">0</div><div class="qv-stat-label">Games played</div></div>
+                </div></div>
+                <div class="col-6 col-lg-3"><div class="qv-card qv-stat">
+                    <div class="qv-stat-icon"><i class="bi bi-star"></i></div>
+                    <div><div class="qv-stat-value" th:text="${@fmt.number(dash.myStats.highestScore())}">0</div><div class="qv-stat-label">Best score</div></div>
+                </div></div>
+                <div class="col-6 col-lg-3"><div class="qv-card qv-stat">
+                    <div class="qv-stat-icon"><i class="bi bi-bullseye"></i></div>
+                    <div><div class="qv-stat-value" th:text="${dash.myStats.accuracy()} + '%'">0%</div><div class="qv-stat-label">Accuracy</div></div>
+                </div></div>
+                <div class="col-6 col-lg-3"><div class="qv-card qv-stat">
+                    <div class="qv-stat-icon"><i class="bi bi-trophy"></i></div>
+                    <div><div class="qv-stat-value" th:text="${dash.myStats.wins()}">0</div><div class="qv-stat-label">Multiplayer wins</div></div>
+                </div></div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-xl-8">
+                    <!-- featured quizzes -->
+                    <div class="qv-card-title">
+                        <h2 class="qv-section-title mb-0">Featured quizzes</h2>
+                        <a th:href="@{/quizzes}">Browse all <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6" th:each="q : ${dash.featured}">
+                            <a th:href="@{/quizzes/{id}(id=${q.id})}" class="qv-card qv-card-hover qv-quiz-card">
+                                <i class="bi bi-star-fill qv-feature-star"></i>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="qv-cat-icon" th:style="'--c:' + ${q.category.color}"><i class="bi" th:classappend="${q.category.icon}"></i></span>
+                                    <div>
+                                        <div class="small qv-muted" th:text="${q.category.displayName}">Category</div>
+                                        <span class="qv-badge" th:classappend="${#strings.toLowerCase(q.difficulty.name())}" th:text="${q.difficulty.displayName}">Easy</span>
+                                    </div>
+                                </div>
+                                <h3 th:text="${q.title}">Title</h3>
+                                <p th:text="${q.description}">Description</p>
+                                <div class="qv-quiz-meta">
+                                    <span><i class="bi bi-question-circle me-1"></i><span th:text="${q.questionCount}">7</span> questions</span>
+                                    <span><i class="bi bi-person me-1"></i><span th:text="${q.authorDisplayName}">Author</span></span>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-12" th:if="${#lists.isEmpty(dash.featured)}">
+                            <div class="qv-card qv-empty"><i class="bi bi-stars"></i>No featured quizzes yet.</div>
+                        </div>
+                    </div>
+
+                    <!-- categories -->
+                    <h2 class="qv-section-title">Popular categories</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-4" th:each="c : ${dash.categories}">
+                            <a th:href="@{/solo(category=${c.category().name()})}" class="qv-card qv-card-hover d-flex align-items-center gap-3 py-3 text-reset">
+                                <span class="qv-cat-icon" th:style="'--c:' + ${c.category().color}"><i class="bi" th:classappend="${c.category().icon}"></i></span>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-truncate" th:text="${c.category().displayName}">Category</div>
+                                    <div class="small qv-muted"><span th:text="${c.plays()} + (${c.plays() == 1} ? ' play' : ' plays')">0 plays</span> · <span th:text="${c.questionCount()}">0</span> Qs</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- recent activity -->
+                    <div class="qv-card">
+                        <div class="qv-card-title"><h3>Recent activity</h3><span class="small qv-faint">Across QuizVerse</span></div>
+                        <ul class="qv-list">
+                            <li class="qv-list-item" th:each="a : ${dash.recentActivity}">
+                                <a th:href="@{/u/{u}(u=${a.username()})}" class="qv-avatar sm" th:style="'--c:' + ${a.avatarColor()}" th:text="${a.initials()}">AB</a>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-truncate">
+                                        <a th:href="@{/u/{u}(u=${a.username()})}" class="fw-semibold text-reset" th:text="${a.displayName()}">Name</a>
+                                        <span class="qv-muted" th:if="${a.winner()}">won a multiplayer match in</span>
+                                        <span class="qv-muted" th:unless="${a.winner()}" th:text="${a.mode().name() == 'MULTIPLAYER'} ? 'placed #' + ${a.placement()} + ' in' : 'played'">played</span>
+                                        <span class="fw-semibold" th:text="${a.categoryLabel()}">Science</span>
+                                    </div>
+                                    <div class="small qv-faint">
+                                        <span th:text="${a.correctAnswers()} + '/' + ${a.totalQuestions()} + ' correct'">8/10</span> ·
+                                        <span th:text="${a.difficulty().displayName}">Easy</span> ·
+                                        <span th:text="${@fmt.ago(a.createdAt())}">1h ago</span>
+                                    </div>
+                                </div>
+                                <span class="qv-badge" th:classappend="${a.winner()} ? 'live'" th:text="'+' + ${@fmt.number(a.score())}">+100</span>
+                            </li>
+                        </ul>
+                        <div class="qv-empty" th:if="${#lists.isEmpty(dash.recentActivity)}"><i class="bi bi-clock-history"></i>No games played yet.</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4">
+                    <!-- live rooms -->
+                    <div class="qv-card mb-4">
+                        <div class="qv-card-title"><h3><span class="qv-badge live me-2">Live</span>Rooms</h3><a th:href="@{/multiplayer}">Lobby</a></div>
+                        <div data-live-rooms>
+                            <div class="qv-list-item" th:each="r : ${dash.liveRooms}">
+                                <div class="qv-stat-icon" style="width:40px;height:40px;font-size:17px"><i class="bi bi-door-open"></i></div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="fw-semibold text-truncate" th:text="${r.topic()}">Topic</div>
+                                    <div class="small qv-muted">Host <span th:text="${r.hostDisplayName()}">host</span> · <span th:text="${r.difficulty()}"></span> · <span class="font-monospace" th:text="${r.code()}">CODE</span></div>
+                                </div>
+                                <span class="qv-badge" th:classappend="${r.phase() == 'WAITING'} ? 'live' : 'neutral'"
+                                      th:text="${r.phase() == 'WAITING'} ? ${r.playerCount()} + '/' + ${r.maxPlayers()} : 'Playing'">2/8</span>
+                                <a th:if="${r.phase() == 'WAITING' and r.playerCount() < r.maxPlayers()}" class="btn btn-outline-qv btn-sm" th:href="@{/multiplayer/room/{c}(c=${r.code()})}">Join</a>
+                            </div>
+                            <div class="qv-empty" th:if="${#lists.isEmpty(dash.liveRooms)}"><i class="bi bi-broadcast"></i>No live rooms right now.<br>Create one and invite friends!</div>
+                        </div>
+                    </div>
+
+                    <!-- top players -->
+                    <div class="qv-card">
+                        <div class="qv-card-title"><h3>Top players</h3><a th:href="@{/leaderboard}">Full ranking</a></div>
+                        <ul class="qv-list">
+                            <li class="qv-list-item" th:each="p : ${dash.topPlayers}">
+                                <span class="qv-rank" th:classappend="'r' + ${p.rank()}" th:text="${p.rank()}">1</span>
+                                <a th:href="@{/u/{u}(u=${p.username()})}" class="qv-avatar sm" th:style="'--c:' + ${p.avatarColor()}" th:text="${p.initials()}">AB</a>
+                                <div class="flex-grow-1 min-w-0">
+                                    <a th:href="@{/u/{u}(u=${p.username()})}" class="fw-semibold text-reset d-block text-truncate" th:text="${p.displayName()}">Name</a>
+                                    <span class="small qv-faint"><span th:text="${p.gamesPlayed()}">0</span> games · <span th:text="${p.wins()} + (${p.wins() == 1} ? ' win' : ' wins')">0 wins</span></span>
+                                </div>
+                                <strong th:text="${@fmt.number(p.totalScore())}">0</strong>
+                            </li>
+                        </ul>
+                        <div class="qv-empty" th:if="${#lists.isEmpty(dash.topPlayers)}"><i class="bi bi-trophy"></i>Be the first on the board!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

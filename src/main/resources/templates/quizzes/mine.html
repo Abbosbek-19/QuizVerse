@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('My quizzes')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('My quizzes')}"></header>
+        <div class="qv-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <div class="d-flex align-items-center mb-4">
+                <p class="qv-muted mb-0">Quizzes you created. Only you can edit or delete them.</p>
+                <a th:href="@{/quizzes/new}" class="btn btn-qv ms-auto"><i class="bi bi-plus-lg me-1"></i>New quiz</a>
+            </div>
+
+            <div class="qv-card p-0 overflow-hidden" th:unless="${#lists.isEmpty(quizzes)}">
+                <div class="table-responsive">
+                    <table class="qv-table">
+                        <thead><tr><th>Quiz</th><th>Category</th><th>Difficulty</th><th>Questions</th><th>Visibility</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="q : ${quizzes}">
+                            <td>
+                                <a class="fw-semibold text-reset" th:href="@{/quizzes/{id}(id=${q.id})}" th:text="${q.title}">Title</a>
+                                <i class="bi bi-star-fill text-warning ms-1 small" th:if="${q.featured}" title="Featured"></i>
+                            </td>
+                            <td><i class="bi me-1" th:classappend="${q.category.icon}" th:style="'color:' + ${q.category.color}"></i><span th:text="${q.category.displayName}"></span></td>
+                            <td><span class="qv-badge" th:classappend="${#strings.toLowerCase(q.difficulty.name())}" th:text="${q.difficulty.displayName}">Easy</span></td>
+                            <td th:text="${q.questionCount}">7</td>
+                            <td><span class="qv-badge" th:classappend="${q.publicQuiz} ? 'live' : 'neutral'" th:text="${q.publicQuiz} ? 'Public' : 'Private'">Public</span></td>
+                            <td class="text-end text-nowrap">
+                                <form th:action="@{/solo/start}" method="post" class="d-inline">
+                                    <input type="hidden" name="quizId" th:value="${q.id}">
+                                    <button class="btn btn-ghost btn-sm" title="Play"><i class="bi bi-play-fill"></i></button>
+                                </form>
+                                <a class="btn btn-ghost btn-sm" th:href="@{/quizzes/{id}/edit(id=${q.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form th:action="@{/quizzes/{id}/delete(id=${q.id})}" method="post" class="d-inline" data-confirm="Delete this quiz permanently?">
+                                    <button class="btn btn-danger-soft btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="qv-card qv-empty" th:if="${#lists.isEmpty(quizzes)}">
+                <i class="bi bi-journal-plus"></i>You haven't created any quizzes yet.
+                <div class="mt-3"><a th:href="@{/quizzes/new}" class="btn btn-qv">Create your first quiz</a></div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

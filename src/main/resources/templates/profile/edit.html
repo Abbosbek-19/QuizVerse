@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Edit profile')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('Edit profile')}"></header>
+        <div class="qv-content">
+            <div class="row justify-content-center">
+                <div class="col-lg-7">
+                    <form class="qv-card p-4" th:action="@{/profile/edit}" th:object="${form}" method="post" novalidate>
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <span class="qv-avatar lg" id="avatarPreview" th:style="'--c:' + *{avatarColor}" th:text="${currentUser.initials()}">AB</span>
+                            <div><div class="fw-semibold" th:text="'@' + ${currentUser.username}">@user</div><div class="small qv-muted">Usernames cannot be changed.</div></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="displayName">Display name</label>
+                                <input class="form-control" id="displayName" th:field="*{displayName}" th:errorclass="is-invalid" maxlength="50">
+                                <div class="invalid-feedback" th:errors="*{displayName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="email">Email</label>
+                                <input class="form-control" id="email" type="email" th:field="*{email}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{email}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="bio">Bio</label>
+                                <textarea class="form-control" id="bio" rows="3" maxlength="280" th:field="*{bio}" th:errorclass="is-invalid" placeholder="Tell other players about yourself"></textarea>
+                                <div class="invalid-feedback" th:errors="*{bio}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Avatar colour</label>
+                                <div class="qv-choice-group">
+                                    <div class="qv-choice" th:each="c, it : ${colors}">
+                                        <input type="radio" th:field="*{avatarColor}" th:value="${c}" th:id="'color' + ${it.index}">
+                                        <label th:for="'color' + ${it.index}" class="p-2"><span class="qv-avatar sm" th:style="'--c:' + ${c}"></span></label>
+                                    </div>
+                                </div>
+                                <div class="qv-error" th:errors="*{avatarColor}"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button class="btn btn-qv" type="submit"><i class="bi bi-check2 me-1"></i>Save</button>
+                            <a th:href="@{/profile}" class="btn btn-ghost">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    document.querySelectorAll('input[name="avatarColor"]').forEach(r => r.addEventListener('change', () =>
+        document.getElementById('avatarPreview').style.setProperty('--c', r.value)));
+</script>
+</body>
+</html>

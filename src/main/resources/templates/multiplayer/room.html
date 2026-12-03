@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Room ' + ${room.code()})}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('Multiplayer room')}"></header>
+        <div class="qv-content" id="room" th:attr="data-code=${room.code()},data-me=${currentUser.username}">
+
+            <div class="qv-alert info" id="connectionBanner"><span class="spinner-border spinner-border-sm"></span> Connecting to the game server...</div>
+
+            <div class="row g-4">
+                <div class="col-xl-8">
+                    <!-- ===================== LOBBY ===================== -->
+                    <section id="lobbyView">
+                        <div class="qv-card text-center mb-4">
+                            <div class="small qv-muted mb-1">Room code</div>
+                            <div class="qv-room-code qv-gradient-text" th:text="${room.code()}">ABC123</div>
+                            <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap">
+                                <button class="btn btn-ghost btn-sm" id="copyCode"><i class="bi bi-clipboard me-1"></i>Copy code</button>
+                                <button class="btn btn-ghost btn-sm" id="copyLink"><i class="bi bi-link-45deg me-1"></i>Copy invite link</button>
+                            </div>
+                            <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                                <span class="qv-badge" th:text="${room.topic()}">Topic</span>
+                                <span class="qv-badge neutral" th:text="${room.difficulty()}">Medium</span>
+                                <span class="qv-badge neutral"><span th:text="${room.questionCount()}">10</span>&nbsp;questions</span>
+                            </div>
+                        </div>
+                        <div class="qv-card">
+                            <div class="qv-card-title">
+                                <h3>Players <span class="qv-muted" id="playerCount">0/0</span></h3>
+                                <span class="small qv-faint" id="lobbyHint">Waiting for players...</span>
+                            </div>
+                            <div class="qv-player-grid" id="lobbyPlayers"></div>
+                            <div class="d-flex gap-2 mt-4 flex-wrap">
+                                <button class="btn btn-qv btn-lg flex-grow-1" id="startBtn" style="display:none" disabled>
+                                    <i class="bi bi-play-fill me-1"></i>Start game</button>
+                                <div class="qv-muted align-self-center flex-grow-1" id="waitHost" style="display:none">
+                                    <i class="bi bi-hourglass-split me-1"></i>Waiting for the host to start the game...</div>
+                                <button class="btn btn-danger-soft btn-lg" data-leave><i class="bi bi-box-arrow-left me-1"></i>Leave</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ===================== COUNTDOWN ===================== -->
+                    <section id="countdownView" class="qv-card text-center py-5" style="display:none">
+                        <div class="qv-muted mb-2">Get ready!</div>
+                        <div class="qv-countdown" id="countdownNumber">3</div>
+                        <div class="qv-muted mt-2" id="countdownInfo"></div>
+                    </section>
+
+                    <!-- ===================== QUESTION / REVIEW ===================== -->
+                    <section id="gameView" style="display:none">
+                        <div class="qv-game-head">
+                            <div class="qv-timer" id="timer">
+                                <svg width="76" height="76" viewBox="0 0 76 76">
+                                    <circle class="track" cx="38" cy="38" r="32"></circle>
+                                    <circle class="bar" cx="38" cy="38" r="32"></circle>
+                                </svg>
+                                <span id="timerText">–</span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between small qv-muted mb-2">
+                                    <span>Question <strong class="text-white" id="qIndex">1</strong> of <span id="qTotal">10</span></span>
+                                    <span id="answeredInfo"></span>
+                                </div>
+                                <div class="qv-progress"><div id="progressBar" style="width:0%"></div></div>
+                            </div>
+                            <span class="qv-score-pill"><i class="bi bi-lightning-charge-fill"></i><span id="myScore">0</span></span>
+                        </div>
+                        <div class="qv-card qv-question-card">
+                            <h2 class="qv-question-text" id="questionText"></h2>
+                            <div class="qv-options" id="options"></div>
+                        </div>
+                        <div class="qv-feedback" id="feedback"></div>
+                    </section>
+
+                    <!-- ===================== GAME OVER ===================== -->
+                    <section id="overView" class="qv-card text-center py-5" style="display:none">
+                        <div class="qv-muted">Game over</div>
+                        <h2 class="h1 mb-1" id="winnerTitle">Winner!</h2>
+                        <div class="qv-muted mb-4" id="overReason"></div>
+                        <div class="qv-podium" id="podium"></div>
+                        <ul class="qv-list text-start mx-auto" style="max-width:520px" id="finalList"></ul>
+                        <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap">
+                            <a th:href="@{/multiplayer}" class="btn btn-qv btn-lg"><i class="bi bi-arrow-repeat me-1"></i>New room</a>
+                            <a th:href="@{/leaderboard}" class="btn btn-ghost btn-lg"><i class="bi bi-trophy me-1"></i>Leaderboard</a>
+                        </div>
+                    </section>
+
+                    <!-- ===================== CLOSED ===================== -->
+                    <section id="closedView" class="qv-card text-center py-5" style="display:none">
+                        <i class="bi bi-door-closed" style="font-size:48px;color:var(--qv-faint)"></i>
+                        <h2 class="h3 mt-3">Room closed</h2>
+                        <p class="qv-muted" id="closedReason"></p>
+                        <a th:href="@{/multiplayer}" class="btn btn-qv">Back to lobby</a>
+                    </section>
+                </div>
+
+                <!-- ===================== SIDEBAR: live leaderboard + feed ===================== -->
+                <div class="col-xl-4">
+                    <div class="qv-card mb-4">
+                        <div class="qv-card-title"><h3><i class="bi bi-bar-chart-line me-2"></i>Live leaderboard</h3></div>
+                        <ul class="qv-list" id="liveBoard"></ul>
+                    </div>
+                    <div class="qv-card">
+                        <div class="qv-card-title"><h3><i class="bi bi-activity me-2"></i>Room activity</h3></div>
+                        <div class="qv-feed" id="feed"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/room.js}"></script>
+</body>
+</html>

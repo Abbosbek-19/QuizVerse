@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Multiplayer')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('Multiplayer')}"></header>
+        <div class="qv-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="qv-card">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="qv-stat-icon"><i class="bi bi-plus-circle"></i></div>
+                            <div><h2 class="h5 mb-0">Create a room</h2><div class="small qv-muted">You will be the host. Share the code with 1–7 friends.</div></div>
+                        </div>
+                        <form th:action="@{/multiplayer/create}" method="post" id="createRoomForm">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="quizId">Play a specific quiz <span class="qv-faint">(optional)</span></label>
+                                    <select class="form-select" name="quizId" id="quizId">
+                                        <option value="">— Random questions from a category —</option>
+                                        <option th:each="q : ${quizzes}" th:value="${q.id}" th:selected="${q.id == selectedQuizId}"
+                                                th:text="${q.title} + ' (' + ${q.questionCount} + ' Qs, ' + ${q.difficulty.displayName} + ')'">Quiz</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 category-settings">
+                                    <label class="form-label" for="category">Category</label>
+                                    <select class="form-select" name="category" id="category">
+                                        <option value="MIXED">Mixed – all categories</option>
+                                        <option th:each="c : ${allCategories}" th:value="${c.name()}" th:text="${c.displayName}">Science</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 category-settings">
+                                    <label class="form-label" for="difficulty">Difficulty</label>
+                                    <select class="form-select" name="difficulty" id="difficulty">
+                                        <option th:each="d : ${allDifficulties}" th:value="${d.name()}" th:text="${d.displayName}" th:selected="${d.name() == 'MEDIUM'}">Medium</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 category-settings">
+                                    <label class="form-label">Questions</label>
+                                    <div class="qv-choice-group">
+                                        <div class="qv-choice"><input type="radio" name="questionCount" id="mq5" value="5"><label for="mq5">5</label></div>
+                                        <div class="qv-choice"><input type="radio" name="questionCount" id="mq10" value="10" checked><label for="mq10">10</label></div>
+                                        <div class="qv-choice"><input type="radio" name="questionCount" id="mq15" value="15"><label for="mq15">15</label></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="maxPlayers">Max players: <strong class="text-white" id="maxPlayersLabel">8</strong></label>
+                                    <input type="range" class="form-range" min="2" max="8" value="8" name="maxPlayers" id="maxPlayers"
+                                           oninput="document.getElementById('maxPlayersLabel').textContent=this.value">
+                                </div>
+                            </div>
+                            <button class="btn btn-qv btn-lg w-100 mt-4" type="submit"><i class="bi bi-door-open me-2"></i>Create room</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="qv-card mb-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="qv-stat-icon"><i class="bi bi-key"></i></div>
+                            <div><h2 class="h5 mb-0">Join with a code</h2><div class="small qv-muted">Ask the host for the 6-character room code.</div></div>
+                        </div>
+                        <form th:action="@{/multiplayer/join}" method="post" class="d-flex gap-2">
+                            <input class="form-control form-control-lg text-uppercase font-monospace text-center" name="code" maxlength="8"
+                                   placeholder="ABC123" required autocomplete="off" style="letter-spacing:.2em">
+                            <button class="btn btn-qv btn-lg" type="submit">Join</button>
+                        </form>
+                    </div>
+
+                    <div class="qv-card">
+                        <div class="qv-card-title"><h3><span class="qv-badge live me-2">Live</span>Open rooms</h3><span class="small qv-faint">auto-refresh</span></div>
+                        <div data-live-rooms>
+                            <div class="qv-list-item" th:each="r : ${rooms}">
+                                <div class="qv-stat-icon" style="width:40px;height:40px;font-size:17px"><i class="bi bi-door-open"></i></div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="fw-semibold text-truncate" th:text="${r.topic()}">Topic</div>
+                                    <div class="small qv-muted">Host <span th:text="${r.hostDisplayName()}">host</span> · <span th:text="${r.difficulty()}"></span> · <span class="font-monospace" th:text="${r.code()}">CODE</span></div>
+                                </div>
+                                <span class="qv-badge" th:classappend="${r.phase() == 'WAITING'} ? 'live' : 'neutral'"
+                                      th:text="${r.phase() == 'WAITING'} ? ${r.playerCount()} + '/' + ${r.maxPlayers()} : 'Playing'">2/8</span>
+                                <a th:if="${r.phase() == 'WAITING' and r.playerCount() < r.maxPlayers()}" class="btn btn-outline-qv btn-sm" th:href="@{/multiplayer/room/{c}(c=${r.code()})}">Join</a>
+                            </div>
+                            <div class="qv-empty" th:if="${#lists.isEmpty(rooms)}"><i class="bi bi-broadcast"></i>No live rooms right now.<br>Create one and invite friends!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // hide category settings when a specific quiz is chosen
+    (function () {
+        const quiz = document.getElementById('quizId');
+        const toggle = () => document.querySelectorAll('.category-settings')
+            .forEach(el => el.style.display = quiz.value ? 'none' : '');
+        quiz.addEventListener('change', toggle);
+        toggle();
+    })();
+</script>
+</body>
+</html>

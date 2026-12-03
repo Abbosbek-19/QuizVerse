@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Solo Play')}"></head>
+<body th:attr="data-user=${currentUser.username}">
+<div class="qv-app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="qv-main">
+        <header th:replace="~{fragments/layout :: topbar('Solo Play')}"></header>
+        <div class="qv-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <!-- play one specific quiz -->
+            <div th:if="${quiz != null}" class="qv-card mb-4">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <span class="qv-cat-icon" th:style="'--c:' + ${quiz.category.color}"><i class="bi" th:classappend="${quiz.category.icon}"></i></span>
+                    <div class="flex-grow-1">
+                        <div class="small qv-muted">You are about to play</div>
+                        <h2 class="h4 mb-1" th:text="${quiz.title}">Quiz</h2>
+                        <span class="qv-badge" th:classappend="${#strings.toLowerCase(quiz.difficulty.name())}" th:text="${quiz.difficulty.displayName}">Easy</span>
+                        <span class="qv-badge neutral ms-1"><span th:text="${quiz.questionCount}">7</span>&nbsp;questions</span>
+                    </div>
+                    <form th:action="@{/solo/start}" method="post">
+                        <input type="hidden" name="quizId" th:value="${quiz.id}">
+                        <button class="btn btn-qv btn-lg"><i class="bi bi-play-fill me-1"></i>Start quiz</button>
+                    </form>
+                </div>
+            </div>
+
+            <form th:action="@{/solo/start}" method="post" class="row g-4">
+                <div class="col-lg-8">
+                    <div class="qv-card">
+                        <h2 class="h5 mb-1">1. Choose a category</h2>
+                        <p class="qv-muted small mb-3">Questions are drawn at random from public quizzes.</p>
+                        <div class="qv-category-pick">
+                            <div class="qv-choice">
+                                <input type="radio" name="category" id="cat-mixed" value="MIXED" th:checked="${selectedCategory == null}">
+                                <label for="cat-mixed"><i class="bi bi-shuffle" style="color:#c4b5fd"></i><span>Mixed</span><small>All categories</small></label>
+                            </div>
+                            <div class="qv-choice" th:each="c : ${categoryStats}">
+                                <input type="radio" name="category" th:id="'cat-' + ${c.category().name()}" th:value="${c.category().name()}"
+                                       th:checked="${selectedCategory == c.category()}">
+                                <label th:for="'cat-' + ${c.category().name()}">
+                                    <i class="bi" th:classappend="${c.category().icon}" th:style="'color:' + ${c.category().color}"></i>
+                                    <span th:text="${c.category().displayName}">Science</span>
+                                    <small th:text="${c.questionCount()} + ' questions'">21 questions</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="qv-card h-100 d-flex flex-column">
+                        <h2 class="h5 mb-3">2. Difficulty</h2>
+                        <div class="qv-choice-group fill mb-2">
+                            <div class="qv-choice"><input type="radio" name="difficulty" id="d-easy" value="EASY"><label for="d-easy"><i class="bi bi-emoji-smile"></i>Easy</label></div>
+                            <div class="qv-choice"><input type="radio" name="difficulty" id="d-med" value="MEDIUM" checked><label for="d-med"><i class="bi bi-emoji-neutral"></i>Medium</label></div>
+                            <div class="qv-choice"><input type="radio" name="difficulty" id="d-hard" value="HARD"><label for="d-hard"><i class="bi bi-emoji-dizzy"></i>Hard</label></div>
+                        </div>
+                        <ul class="small qv-muted ps-3 mb-4">
+                            <li><strong>Easy</strong> – 20s per question, 100 pts + speed bonus</li>
+                            <li><strong>Medium</strong> – 15s, 150 pts, streak bonus</li>
+                            <li><strong>Hard</strong> – 12s, 200 pts, big streak multiplier</li>
+                        </ul>
+
+                        <h2 class="h5 mb-3">3. Questions</h2>
+                        <div class="qv-choice-group fill mb-4">
+                            <div class="qv-choice"><input type="radio" name="questionCount" id="n10" value="10" checked><label for="n10">10</label></div>
+                            <div class="qv-choice"><input type="radio" name="questionCount" id="n15" value="15"><label for="n15">15</label></div>
+                            <div class="qv-choice"><input type="radio" name="questionCount" id="n20" value="20"><label for="n20">20</label></div>
+                        </div>
+                        <button class="btn btn-qv btn-lg w-100 mt-auto" type="submit"><i class="bi bi-play-fill me-1"></i>Start solo game</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

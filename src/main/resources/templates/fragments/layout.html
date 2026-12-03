@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- ============================================================ HEAD -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf?.token}">
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}">
+    <title th:text="${title} + ' · QuizVerse'">QuizVerse</title>
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/quizverse.css}" rel="stylesheet">
+</head>
+
+<!-- ============================================================ SIDEBAR -->
+<aside th:fragment="sidebar" class="qv-sidebar" id="qvSidebar">
+    <a th:href="@{/dashboard}" class="qv-logo">
+        <span class="qv-logo-mark"><i class="bi bi-stars"></i></span>
+        <span class="qv-logo-text">Quiz<span>Verse</span></span>
+    </a>
+
+    <nav>
+        <div class="qv-nav-label">Play</div>
+        <a th:href="@{/dashboard}" class="qv-nav-link" th:classappend="${currentPath == '/dashboard'} ? 'active'">
+            <i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a th:href="@{/solo}" class="qv-nav-link" th:classappend="${#strings.startsWith(currentPath, '/solo')} ? 'active'">
+            <i class="bi bi-person-arms-up"></i> Solo Play</a>
+        <a th:href="@{/multiplayer}" class="qv-nav-link" th:classappend="${#strings.startsWith(currentPath, '/multiplayer')} ? 'active'">
+            <i class="bi bi-people"></i> Multiplayer</a>
+        <a th:href="@{/leaderboard}" class="qv-nav-link" th:classappend="${currentPath == '/leaderboard'} ? 'active'">
+            <i class="bi bi-trophy"></i> Leaderboard</a>
+
+        <div class="qv-nav-label">Create</div>
+        <a th:href="@{/quizzes}" class="qv-nav-link" th:classappend="${currentPath == '/quizzes' or (#strings.startsWith(currentPath, '/quizzes/') and !#strings.startsWith(currentPath, '/quizzes/mine') and !#strings.startsWith(currentPath, '/quizzes/new'))} ? 'active'">
+            <i class="bi bi-collection"></i> Browse Quizzes</a>
+        <a th:href="@{/quizzes/mine}" class="qv-nav-link" th:classappend="${#strings.startsWith(currentPath, '/quizzes/mine')} ? 'active'">
+            <i class="bi bi-journal-text"></i> My Quizzes</a>
+        <a th:href="@{/quizzes/new}" class="qv-nav-link" th:classappend="${currentPath == '/quizzes/new'} ? 'active'">
+            <i class="bi bi-plus-square"></i> Create Quiz</a>
+
+        <div class="qv-nav-label">Account</div>
+        <a th:href="@{/profile}" class="qv-nav-link" th:classappend="${#strings.startsWith(currentPath, '/u/') or #strings.startsWith(currentPath, '/profile')} ? 'active'">
+            <i class="bi bi-person-circle"></i> Profile</a>
+    </nav>
+
+    <div class="qv-sidebar-footer">
+        <div class="qv-sidebar-cta">
+            <div class="fw-semibold mb-1"><i class="bi bi-lightning-charge-fill text-warning"></i> Challenge friends</div>
+            <div class="small qv-muted mb-2">Create a room and share the code.</div>
+            <a th:href="@{/multiplayer}" class="btn btn-qv btn-sm w-100">Create room</a>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="qv-nav-link border-0 bg-transparent w-100"><i class="bi bi-box-arrow-left"></i> Log out</button>
+        </form>
+    </div>
+</aside>
+
+<!-- ============================================================ TOPBAR -->
+<header th:fragment="topbar(title)" class="qv-topbar">
+    <button class="qv-icon-btn qv-menu-toggle" type="button" data-qv-menu aria-label="Open menu"><i class="bi bi-list"></i></button>
+    <h1 th:text="${title}">Title</h1>
+    <div class="qv-topbar-actions" th:if="${currentUser != null}">
+        <form class="qv-search" th:action="@{/quizzes}" method="get" role="search">
+            <i class="bi bi-search"></i>
+            <input class="form-control" type="search" name="q" placeholder="Search quizzes..." aria-label="Search quizzes">
+        </form>
+        <div class="dropdown">
+            <button class="qv-icon-btn" data-bs-toggle="dropdown" aria-label="Notifications" id="qvBell">
+                <i class="bi bi-bell"></i>
+                <span class="qv-dot" id="qvBellCount" th:if="${!#lists.isEmpty(notifications)}" th:text="${#lists.size(notifications)}">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end qv-notif-menu">
+                <div class="px-2 pt-1 pb-2 d-flex justify-content-between align-items-center">
+                    <strong>Notifications</strong><span class="small qv-faint">Recent achievements</span>
+                </div>
+                <div id="qvNotifList">
+                    <div th:each="n : ${notifications}" class="dropdown-item d-flex gap-2 align-items-center">
+                        <span class="qv-stat-icon" style="width:34px;height:34px;font-size:15px"><i class="bi" th:classappend="${n.icon}"></i></span>
+                        <span><span class="fw-semibold d-block" th:text="${n.name}">Name</span>
+                            <span class="small qv-muted" th:text="${@fmt.ago(n.earnedAt)}">now</span></span>
+                    </div>
+                    <div th:if="${#lists.isEmpty(notifications)}" class="qv-empty py-3" id="qvNotifEmpty">
+                        <i class="bi bi-bell-slash"></i>No notifications yet — go play!
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dropdown">
+            <button class="btn p-0 border-0 d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-label="Account menu">
+                <span class="qv-avatar" th:style="'--c:' + ${currentUser.avatarColor}" th:text="${currentUser.initials()}">AB</span>
+                <span class="d-none d-md-block text-start lh-sm">
+                    <span class="d-block fw-semibold" th:text="${currentUser.displayName}">Name</span>
+                    <span class="small qv-muted" th:text="'@' + ${currentUser.username}">@user</span>
+                </span>
+                <i class="bi bi-chevron-down small qv-muted d-none d-md-block"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" th:href="@{/profile}"><i class="bi bi-person me-2"></i>My profile</a></li>
+                <li><a class="dropdown-item" th:href="@{/profile/edit}"><i class="bi bi-gear me-2"></i>Edit profile</a></li>
+                <li><a class="dropdown-item" th:href="@{/quizzes/mine}"><i class="bi bi-journal-text me-2"></i>My quizzes</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><span class="dropdown-item qv-muted small"><i class="bi bi-shield-check me-2"></i>Administrator</span></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form th:action="@{/logout}" method="post">
+                        <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-left me-2"></i>Log out</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<!-- ============================================================ FLASH MESSAGES -->
+<div th:fragment="flash">
+    <div class="qv-alert success" th:if="${success}"><i class="bi bi-check-circle"></i><span th:text="${success}">ok</span></div>
+    <div class="qv-alert error" th:if="${error}"><i class="bi bi-exclamation-triangle"></i><span th:text="${error}">error</span></div>
+</div>
+
+<!-- ============================================================ SCRIPTS -->
+<th:block th:fragment="scripts">
+    <div class="qv-backdrop" data-qv-backdrop></div>
+    <div class="qv-toasts" id="qvToasts" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

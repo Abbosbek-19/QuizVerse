@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Play. Challenge. Conquer.')}"></head>
+<body>
+<div class="container">
+    <nav class="qv-landing-nav">
+        <a th:href="@{/}" class="qv-logo p-0">
+            <span class="qv-logo-mark"><i class="bi bi-stars"></i></span>
+            <span class="qv-logo-text">Quiz<span>Verse</span></span>
+        </a>
+        <div class="ms-auto d-flex gap-2">
+            <a th:href="@{/login}" class="btn btn-ghost">Log in</a>
+            <a th:href="@{/register}" class="btn btn-qv">Sign up free</a>
+        </div>
+    </nav>
+
+    <section class="qv-landing-hero">
+        <span class="qv-eyebrow"><i class="bi bi-lightning-charge-fill"></i> Real-time multiplayer quizzes</span>
+        <h1>Play. Challenge.<br><span class="qv-gradient-text">Conquer.</span></h1>
+        <p>QuizVerse is the arena for curious minds. Race the clock solo, battle up to 8 friends live,
+            build your own quizzes and climb the global leaderboard.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a th:href="@{/register}" class="btn btn-qv btn-lg"><i class="bi bi-rocket-takeoff me-2"></i>Start playing</a>
+            <a th:href="@{/login}" class="btn btn-ghost btn-lg"><i class="bi bi-door-open me-2"></i>I have an account</a>
+        </div>
+    </section>
+
+    <div class="qv-preview mb-5">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="qv-badge medium">Medium</span>
+            <span class="qv-badge">Geography</span>
+            <span class="ms-auto qv-score-pill"><i class="bi bi-lightning-charge-fill"></i> 1,240</span>
+        </div>
+        <div class="qv-progress mb-4"><div style="width:40%"></div></div>
+        <h3 class="text-center mb-4">What is the capital of Uzbekistan?</h3>
+        <div class="qv-options">
+            <div class="qv-option dim"><span class="qv-key">A</span> Samarkand</div>
+            <div class="qv-option dim"><span class="qv-key">B</span> Bukhara</div>
+            <div class="qv-option correct"><span class="qv-key">C</span> Tashkent <span class="qv-option-tag">+215</span></div>
+            <div class="qv-option dim"><span class="qv-key">D</span> Namangan</div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="qv-card qv-feature"><div class="qv-stat-icon"><i class="bi bi-person-arms-up"></i></div>
+                <h3 class="h5">Solo mode</h3><p class="qv-muted mb-0">6 categories, 3 difficulties and a ticking clock. Every run is saved.</p></div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="qv-card qv-feature"><div class="qv-stat-icon"><i class="bi bi-people"></i></div>
+                <h3 class="h5">Live multiplayer</h3><p class="qv-muted mb-0">Share a room code, play in sync over WebSockets and see the live leaderboard.</p></div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="qv-card qv-feature"><div class="qv-stat-icon"><i class="bi bi-pencil-square"></i></div>
+                <h3 class="h5">Create quizzes</h3><p class="qv-muted mb-0">Write your own questions and challenge the community.</p></div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="qv-card qv-feature"><div class="qv-stat-icon"><i class="bi bi-trophy"></i></div>
+                <h3 class="h5">Achievements</h3><p class="qv-muted mb-0">Unlock badges, build streaks and rise through the rankings.</p></div>
+        </div>
+    </div>
+    <footer class="text-center qv-faint small pb-4">QuizVerse · APJ university project · Built with Java &amp; Spring Boot</footer>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
