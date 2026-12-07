@@ -124,7 +124,7 @@ QuizVerse/
     │   └── ws/            STOMP controller, session tracker, disconnect listener
     ├── main/resources/
     │   ├── application.properties
-    │   ├── db/migration/  V1__schema.sql, V2__seed_data.sql
+    │   ├── db/migration/  V1__schema.sql, V2__seed_data.sql, V3__football_and_history_quizzes.sql, V4__harder_football_quizzes.sql, V5__modern_football_quizzes.sql
     │   ├── templates/     Thymeleaf pages (+ fragments/layout.html)
     │   └── static/        css/quizverse.css, js/app.js, js/solo-play.js, js/room.js, js/quiz-form.js
     └── test/java/com/quizverse/   JUnit 5 + Mockito tests
@@ -170,8 +170,8 @@ erDiagram
 All tables have surrogate `BIGINT` identity keys and `created_at`-style timestamps.
 Hibernate runs with `ddl-auto=validate`, so the JPA mapping is checked against the migration on every start.
 
-**Sample data** (`V2__seed_data.sql`): 6 users, 18 quizzes (6 categories × 3 difficulties),
-126 questions, 11 achievements, and a short game history so leaderboards and activity feeds are populated.
+**Sample data** (`V2`–`V5` migrations): 6 users, 23 quizzes (every category × difficulty covered),
+185 questions, 11 achievements, and a short game history so leaderboards and activity feeds are populated.
 
 ---
 
