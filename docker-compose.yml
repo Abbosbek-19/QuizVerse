@@ -8,7 +8,8 @@ services:
       POSTGRES_USER: quizverse
       POSTGRES_PASSWORD: quizverse
     ports:
-      - "5432:5432"
+      # Host port for tools / "mvnw spring-boot:run". Override with DB_HOST_PORT in .env if 5432 is taken.
+      - "${DB_HOST_PORT:-5432}:5432"
     volumes:
       - quizverse-data:/var/lib/postgresql/data
     healthcheck:
@@ -16,6 +17,20 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  app:
+    build: .
+    container_name: quizverse-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/quizverse
+      DB_USER: quizverse
+      DB_PASSWORD: quizverse
+    ports:
+      - "8080:8080"
 
 volumes:
   quizverse-data:

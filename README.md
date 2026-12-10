@@ -44,6 +44,17 @@ http://localhost:8080
 
 Flyway creates the schema and loads sample data automatically on first start.
 
+### Run everything in Docker (no JDK needed)
+
+```bash
+docker compose up -d --build     # builds the app image, starts PostgreSQL + the app
+docker compose logs -f app       # follow the app log
+docker compose down              # stop both (add -v to also delete the database)
+```
+
+If port 5432 is already used by a local PostgreSQL, create a `.env` file with `DB_HOST_PORT=5433`
+(the app container talks to the database over the Docker network, so only the host port changes).
+
 ### Demo accounts
 
 | Username | Password | Role |

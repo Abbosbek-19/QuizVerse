@@ -1,0 +1,14 @@
+# Development override: docker compose loads this file automatically.
+# The app reads CSS/JS/HTML straight from src/main/resources on your disk,
+# so front-end edits show up after a browser refresh - no rebuild needed.
+# (Java code changes still need: docker compose up -d --build)
+services:
+  app:
+    volumes:
+      - ./src/main/resources/static:/app/static:ro
+      - ./src/main/resources/templates:/app/templates:ro
+    environment:
+      SPRING_WEB_RESOURCES_STATIC_LOCATIONS: file:/app/static/
+      SPRING_WEB_RESOURCES_CACHE_PERIOD: "0"
+      SPRING_THYMELEAF_PREFIX: file:/app/templates/
+      SPRING_THYMELEAF_CACHE: "false"

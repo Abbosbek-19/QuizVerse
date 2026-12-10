@@ -19,7 +19,7 @@
     --qv-accent: #c4b5fd;
     --qv-glow: rgba(139, 92, 246, 0.45);
     --qv-success: #22c55e;
-    --qv-danger: #f43f5e;
+    --qv-danger: hwb(350 15% 22%);
     --qv-warning: #f59e0b;
     --qv-info: #22d3ee;
     --qv-gradient: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 55%, #a855f7 100%);

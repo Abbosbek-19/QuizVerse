@@ -1,0 +1,10 @@
+target/
+.git/
+.idea/
+.vscode/
+.mvn/
+mvnw
+mvnw.cmd
+scripts/
+*.log
+.env
